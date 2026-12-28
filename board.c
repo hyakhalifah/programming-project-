@@ -11,7 +11,8 @@ void initializeBoard(char board[ROWS][COLS]) {
         }
     }
 }
-int isColumnFull(char board[ROWS][COLS], int col) {
+
+int isColumnFull(const char board[ROWS][COLS], int col) {
     if (col < 0 || col >= COLS) {
         return 1;
     }
@@ -23,7 +24,7 @@ int isColumnFull(char board[ROWS][COLS], int col) {
     return 0;
 }
 
-int isBoardFull(char board[ROWS][COLS]) {
+int isBoardFull(const char board[ROWS][COLS]) {
     int j;
 
     for (j = 0; j < COLS; j = j + 1) {
@@ -35,7 +36,7 @@ int isBoardFull(char board[ROWS][COLS]) {
     return 1;
 }
 
-int countPieces(char board[ROWS][COLS]) {
+int countPieces(const char board[ROWS][COLS]) {
     int i;
     int j;
     int total = 0;
@@ -78,7 +79,7 @@ static void printHorizontalLine(void) {
     printf("%s\n", COLOR_RESET);
 }
 
-void printBoard(char board[ROWS][COLS]) {
+void printBoard(const char board[ROWS][COLS]) {
     int i;
     int j;
 
@@ -100,8 +101,7 @@ void printBoard(char board[ROWS][COLS]) {
 
     printHorizontalLine();
 }
-
-void printGameScreen(GameState *g) {
+void printGameScreen(const GameState *g) {
     if (g->mode == MODE_PVP) {
         printf("%sCONNECT 4  |  Game ID: #%d  |  Mode: PvP%s\n\n", COLOR_CYAN, g->gameID, COLOR_RESET);
     } else {
@@ -116,7 +116,6 @@ void printGameScreen(GameState *g) {
         printf(" (Age: %d)", g->players[1].age);
     }
     printf("     Score: %d%s\n", g->score2, COLOR_RESET);
-
     if (!isBoardFull(g->board)) {
         if (g->turn == 1) {
             printf("\n%sCurrent Turn: %s [X]%s\n", COLOR_YELLOW, g->players[0].fullName, COLOR_RESET);
@@ -124,9 +123,7 @@ void printGameScreen(GameState *g) {
             printf("\n%sCurrent Turn: %s [O]%s\n", COLOR_YELLOW, g->players[1].fullName, COLOR_RESET);
         }
     }
-
     printBoard(g->board);
-
     if (!isBoardFull(g->board)) {
         printf("\n%s[1-7] Drop | [U] Undo | [R] Redo | [N] Restart | [S] Save | [Q] Quit%s\n\n",
                COLOR_CYAN, COLOR_RESET);
