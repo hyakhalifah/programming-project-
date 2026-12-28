@@ -9,38 +9,43 @@
 #include "saveload.h"
 #include "records.h"
 
-/* Places a piece for the player whose turn it is, updates score, history
-   and turn. Returns the points earned, or -1 if the column is full. */
 static int applyMove(GameState *g, History *h, int col) {
     char piece = (g->turn == 1) ? 'X' : 'O';
     int row = dropPiece(g->board, col, piece);
+    int gain;
+
     if (row == -1) return -1;
 
-    int gain = scoreMove(g->board, row, col);
-    if (piece == 'X') g->score1 += gain;
-    else              g->score2 += gain;
+    gain = scoreMove(g->board, row, col);
+    if (piece == 'X') {
+        g->score1 += gain;
+    } else {
+        g->score2 += gain;
+    }
+
     pushMove(h, row, col, piece, gain);
     g->turn = (g->turn == 1) ? 2 : 1;
     return gain;
 }
 
-static void finishGame(GameState *g) {
+static void finishGame(const GameState *g) {
     clearScreen();
     printGameScreen(g);
 
     printf("%s==============================================%s\n", COLOR_YELLOW, COLOR_RESET);
-    if (g->score1 > g->score2)
+    if (g->score1 > g->score2) {
         printf("%sGAME OVER! Player 1 (%s) Wins!%s\n", COLOR_YELLOW, g->players[0].fullName, COLOR_RESET);
-    else if (g->score2 > g->score1)
+    } else if (g->score2 > g->score1) {
         printf("%sGAME OVER! Player 2 (%s) Wins!%s\n", COLOR_YELLOW, g->players[1].fullName, COLOR_RESET);
-    else
+    } else {
         printf("%sGAME OVER! It's a Draw!%s\n", COLOR_YELLOW, COLOR_RESET);
+    }
     printf("%sFinal scores: %s = %d  |  %s = %d%s\n", COLOR_YELLOW,
            g->players[0].fullName, g->score1, g->players[1].fullName, g->score2, COLOR_RESET);
     printf("%s==============================================%s\n", COLOR_YELLOW, COLOR_RESET);
 
     if (recordFinishedMatch(g)) printf("\nMatch recorded in the leaderboard.\n");
-    invalidateSave(g->gameID);      /* finished games can never be loaded */
+    invalidateSave(g->gameID);
     pressEnterToContinue();
 }
 
@@ -48,6 +53,8 @@ void playGame(GameState *g) {
     History h;
     char notice[120] = "";
     int needRedraw = 1;
+    int col;
+    char cmd;
 
     clearHistory(&h);
 
@@ -67,27 +74,31 @@ void playGame(GameState *g) {
             needRedraw = 0;
         }
 
-        /* computer's turn: pick a random valid column */
         if (g->mode == MODE_PVC && g->turn == 2) {
             int row;
-            int col = chooseComputerMove(g->board, &row);
-            if (col == -1) continue;            /* board full, handled at the top */
-            int gain = applyMove(g, &h, col);
-            if (gain > 0)
-                snprintf(notice, sizeof notice, "Computer played column %d and scored +%d!", col + 1, gain);
-            else
-                snprintf(notice, sizeof notice, "Computer played column %d.", col + 1);
+            int aiCol = chooseComputerMove(g->board, &row);
+            int gain;
+
+            if (aiCol == -1) continue;
+            gain = applyMove(g, &h, aiCol);
+            if (gain > 0) {
+                snprintf(notice, sizeof notice, "Computer played column %d and scored +%d!", aiCol + 1, gain);
+            } else {
+                snprintf(notice, sizeof notice, "Computer played column %d.", aiCol + 1);
+            }
             needRedraw = 1;
             continue;
         }
 
-        int col = 0;
-        char cmd = readGameCommand(&col);
+        col = 0;
+        cmd = readGameCommand(&col);
 
         if (cmd == 'D') {
             char who[MAX_FULL_NAME];
+            int gain;
+
             snprintf(who, sizeof who, "%s", g->players[g->turn - 1].fullName);
-            int gain = applyMove(g, &h, col);
+            gain = applyMove(g, &h, col);
             if (gain == -1) {
                 printf("Error: column %d is full. Choose another column.\n", col + 1);
                 continue;
@@ -115,6 +126,5 @@ void playGame(GameState *g) {
         } else if (cmd == 'Q') {
             if (askYesNo("Quit to the main menu? Unsaved progress will be lost (y/n): ")) return;
         }
-        /* cmd == 0: readGameCommand already printed the error */
     }
 }
