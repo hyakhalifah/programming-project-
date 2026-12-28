@@ -38,7 +38,6 @@ int isComputerPlayer(const Player *p) {
     return strcmp(p->fullName, "Computer") == 0;
 }
 
-/* 1 if the Game ID is already used by a save file or the match history */
 static int gameIDExists(int id) {
     char name[40];
     snprintf(name, sizeof name, "game_%d.txt", id);
@@ -49,9 +48,7 @@ static int gameIDExists(int id) {
         return 1;
     }
 
-    /* ASSUMPTION: each line of match_history.txt starts with the Game ID
-       (agree this format with Person 5). A false match only makes us pick
-       another ID, so it is harmless. */
+    
     f = fopen("match_history.txt", "r");
     if (f == NULL) return 0;
 
@@ -72,15 +69,15 @@ static int gameIDExists(int id) {
 int generateGameID(void) {
     seedOnce();
     for (int tries = 0; tries < 1000; tries++) {
-        int id = 1001 + rand() % 9000;           /* 1001..10000 */
+        int id = 1001 + rand() % 9000;         
         if (!gameIDExists(id)) return id;
     }
-    for (int id = 1001; id <= 99999; id++)       /* fallback: first free ID */
+    for (int id = 1001; id <= 99999; id++)       
         if (!gameIDExists(id)) return id;
     return -1;
 }
 
-/* lowest empty row in a column, or -1 if the column is full */
+
 static int lowestEmptyRow(char board[ROWS][COLS], int col) {
     for (int r = ROWS - 1; r >= 0; r--)
         if (board[r][col] == ' ') return r;
@@ -97,7 +94,6 @@ int chooseComputerMove(char board[ROWS][COLS], int *row) {
             return col;
         }
     }
-    /* unlucky random picks: take the first column that still has space */
     for (int col = 0; col < COLS; col++) {
         int r = lowestEmptyRow(board, col);
         if (r != -1) {
@@ -105,5 +101,5 @@ int chooseComputerMove(char board[ROWS][COLS], int *row) {
             return col;
         }
     }
-    return -1;   /* board is full */
+    return -1;   
 }
