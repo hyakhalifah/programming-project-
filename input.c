@@ -27,9 +27,8 @@ int readLine(char *buf, int size) {
         buf[len - 1] = '\0';
         return 1;
     }
-    if (feof(stdin)) return 1;      /* last line without newline */
-
-    /* line longer than the buffer: throw away the rest of it */
+    if (feof(stdin)) return 1;      
+   
     int ch;
     while ((ch = getchar()) != '\n' && ch != EOF) { }
     return 0;
