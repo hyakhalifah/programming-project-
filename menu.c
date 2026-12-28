@@ -70,7 +70,6 @@ int setupNewGame(GameState *g, GameMode mode) {
     registerPlayer(&g->players[0], 1);
 
     if (mode == MODE_PVP) {
-        /* profiles are identified by full name, so the two must differ */
         while (1) {
             registerPlayer(&g->players[1], 2);
             if (strcmp(g->players[0].fullName, g->players[1].fullName) != 0) break;
