@@ -12,7 +12,6 @@ static void saveFileName(int id, char *buf, int size) {
     snprintf(buf, (size_t)size, "game_%d.txt", id);
 }
 
-/* ---------- index of saved games ---------- */
 
 static int indexContains(int id) {
     FILE *f = fopen(SAVE_INDEX_FILE, "r");
@@ -74,7 +73,6 @@ static void removeFromIndex(int id) {
     rename(TEMP_INDEX_FILE, SAVE_INDEX_FILE);
 }
 
-/* ---------- saving ---------- */
 
 int saveGame(GameState *g) {
     if (countPieces(g->board) == 0) {
@@ -119,7 +117,6 @@ int saveGame(GameState *g) {
     return 1;
 }
 
-/* ---------- loading ---------- */
 
 static void stripEnd(char *s) {
     size_t n = strlen(s);
@@ -155,7 +152,6 @@ static int validName(const char *s) {
     return 1;
 }
 
-/* Returns 1 if the file was read and the data is valid. */
 static int readSaveFile(int id, GameState *g) {
     char name[40], v[256];
     int val;
@@ -183,7 +179,6 @@ static int readSaveFile(int id, GameState *g) {
     ok = ok && readField(f, "BOARD", v, sizeof v) && v[0] == '\0';
     ok = ok && validName(g->players[0].fullName) && validName(g->players[1].fullName);
 
-    /* board: 6 lines like ". . X O . . ." */
     for (int r = 0; ok && r < ROWS; r++) {
         char line[64];
         if (fgets(line, sizeof line, f) == NULL) { ok = 0; break; }
@@ -203,14 +198,13 @@ static int readSaveFile(int id, GameState *g) {
     fclose(f);
     if (!ok) return 0;
 
-    /* consistency checks: pieces must obey gravity, X moves first, turn must fit */
     int xs = 0, os = 0;
     for (int c = 0; c < COLS; c++) {
         int seenPiece = 0;
         for (int r = 0; r < ROWS; r++) {
             char ch = g->board[r][c];
             if (ch != ' ') seenPiece = 1;
-            else if (seenPiece) return 0;           /* floating piece */
+            else if (seenPiece) return 0;          
             if (ch == 'X') xs++;
             if (ch == 'O') os++;
         }
