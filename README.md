@@ -8,11 +8,11 @@ or just run `make`.
 ## Modules
 | Module | Files | Owner |
 |---|---|---|
-| Board, display, game loop, main | board, game, main | Person 1 |
-| Scoring, undo/redo, restart | scoring, history | Person 2 |
-| Menus, registration, computer, input | menu, player, input | Person 3 |
-| Save / load | saveload | Person 4 |
-| Records, leaderboard, queries | records, queries | Person 5 |
+| Board, display, game loop, main | board, game, main | rokaia |
+| Scoring, undo/redo, restart | scoring, history | hya |
+| Menus, registration, computer, input | menu, player, input | omar |
+| Save / load | saveload | zayd |
+| Records, leaderboard, queries | records, queries | lojine |
 | Shared structs and constants | common.h | everyone |
 
 ## Files created at run time
