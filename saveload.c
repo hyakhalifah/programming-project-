@@ -104,7 +104,7 @@ int saveGame(GameState *g) {
             fprintf(f, c < COLS - 1 ? "%c " : "%c\n", ch);
         }
     }
-    /* ages are stored after the board so the top of the file matches the spec */
+    
     fprintf(f, "PLAYER1_AGE: %d\n", g->players[0].age);
     fprintf(f, "PLAYER2_AGE: %d\n", g->players[1].age);
 
